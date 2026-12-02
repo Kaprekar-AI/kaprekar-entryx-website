@@ -1337,6 +1337,47 @@ body.is-preloading .page {
   margin-top: var(--kp-space-xs);
 }
 
+/* Newsletter form en footer */
+.footer-newsletter {
+  margin-top: var(--kp-space-sm);
+}
+
+.footer-newsletter-title {
+  font-family: var(--kp-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--kp-muted);
+  margin-bottom: var(--kp-space-xs);
+}
+
+.footer-newsletter-form {
+  display: flex;
+  gap: 8px;
+}
+
+.footer-newsletter-form input[type="email"] {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--kp-line);
+  background: var(--kp-secondary);
+  color: var(--kp-text);
+  font-family: var(--kp-font-body);
+  font-size: 0.85rem;
+  border-radius: var(--kp-radius);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.footer-newsletter-form input[type="email"]:focus {
+  border-color: var(--kp-primary);
+}
+
+.footer-newsletter-form button {
+  min-height: 44px;
+  padding: 10px 18px;
+}
+
 /* Divisor y footer inferior */
 .footer-divider {
   height: 1px;

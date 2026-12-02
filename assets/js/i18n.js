@@ -310,6 +310,8 @@ const I18N = {
     'footer.legal.privacy': 'Política de Privacidad',
     'footer.legal.cookies': 'Política de Cookies',
     'footer.legal.accessibility': 'Accesibilidad',
+    'footer.newsletter.title': 'Newsletter',
+    'footer.newsletter.btn': 'Suscribirse',
 
     // Preloader
     'pre.quote': 'Donde termina el ruido, comienza su entrada.',
@@ -639,6 +641,8 @@ const I18N = {
     'footer.legal.privacy': 'Privacy Policy',
     'footer.legal.cookies': 'Cookie Policy',
     'footer.legal.accessibility': 'Accessibility',
+    'footer.newsletter.title': 'Newsletter',
+    'footer.newsletter.btn': 'Subscribe',
     'pre.quote': 'Where the noise ends, your entry begins.',
     'pre.skip': 'Tap to skip',
 
@@ -966,6 +970,8 @@ const I18N = {
     'footer.legal.privacy': 'Intimitate Politikak',
     'footer.legal.cookies': 'Cookie Politikak',
     'footer.legal.accessibility': 'Bidezgarritasuna',
+    'footer.newsletter.title': 'Newsletter',
+    'footer.newsletter.btn': 'Suskrintza',
     'pre.quote': 'Arazorik gabe, sarrera.',
     'pre.skip': 'Sartu',
 
