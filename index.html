@@ -31,13 +31,12 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Kaprekar EntryX | Market Entry — País Vasco, España y Portugal">
 
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https://image.qwenlm.ai; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self'; base-uri 'self'; form-action 'self' mailto:; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self'; base-uri 'self'; form-action 'self' mailto:; object-src 'none'">
 
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="apple-touch-icon" href="assets/img/logo.svg">
   <link rel="manifest" href="assets/img/manifest.webmanifest">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="dns-prefetch" href="https://image.qwenlm.ai">
   <link rel="preload" as="image" href="assets/img/logo.svg">
   <script type="speculationrules">{"prerender":[{"source":"list","urls":["/?lang=en"],"requires":["anonymous-client-ip-when-cross-origin"]}]}</script>
 
@@ -170,26 +169,18 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <section id="preloader" role="status" aria-label="Cargando Kaprekar EntryX" aria-hidden="true">
-    <div class="curtain curtain-top"></div>
-    <div class="curtain curtain-bottom"></div>
-    <div class="pre-bg" id="preBg" aria-hidden="true"></div>
-    <div class="pre-frame" aria-hidden="true">
-      <div class="pre-center" id="preCenter">
-        <svg class="pre-svg pre-glow" viewBox="0 0 48 60" aria-hidden="true">
-          <path class="pre-k1" d="M13 8.5 V36.5"/>
-          <path class="pre-k2" d="M26 23.5 L38.5 10.5"/>
-          <path class="pre-k3" d="M26 23.5 L38.5 36.5"/>
-          <path class="pre-node" d="M21 18.5 L26 23.5 L21 28.5 L16 23.5 Z"/>
-          <rect class="pre-thresh" x="6.5" y="41.5" width="35" height="1.6"/>
-          <path class="pre-line" d="M6.5 41.5 h35" stroke="var(--kp-champagne)" stroke-width="1.4" stroke-dasharray="120" stroke-dashoffset="120" fill="none"/>
-          <text class="pre-sub" x="24" y="53" text-anchor="middle">ENTRYX</text>
-        </svg>
-        <p class="pre-quote" id="preQuote">Donde termina el ruido, <em>comienza su entrada.</em></p>
-        <p class="pre-meta">BILBAO · 43°15′N 2°56′W · PUENTE DE BIZKAIA</p>
-      </div>
-    </div>
-    <button class="pre-skip" id="preSkip" type="button">Pulsar para omitir</button>
-    <div class="pre-dim" id="preDim" aria-hidden="true"></div>
+    <svg class="pre-svg" viewBox="0 0 48 60" aria-hidden="true">
+      <path class="pre-k1" d="M13 8.5 V36.5"/>
+      <path class="pre-k2" d="M26 23.5 L38.5 10.5"/>
+      <path class="pre-k3" d="M26 23.5 L38.5 36.5"/>
+      <path class="pre-node" d="M21 18.5 L26 23.5 L21 28.5 L16 23.5 Z"/>
+      <rect class="pre-thresh" x="6.5" y="41.5" width="35" height="1.6"/>
+      <path class="pre-line" d="M6.5 41.5 h35" stroke="var(--kp-champagne)" stroke-width="1.4" stroke-dasharray="120" stroke-dashoffset="120" fill="none"/>
+      <text class="pre-sub" x="24" y="53" text-anchor="middle">ENTRYX</text>
+    </svg>
+    <p class="pre-quote" id="preQuote">Donde termina el ruido, <em>comienza su entrada.</em></p>
+    <p class="pre-meta">BILBAO · 43°15′N 2°56′W · PUENTE DE BIZKAIA</p>
+    <button class="pre-skip" id="preSkip" type="button">Omitir</button>
   </section>
 
   <div id="page">
@@ -1258,7 +1249,7 @@
               </div>
             </div>
             <div class="contacto-form-wrap">
-              <form id="contactForm" novalidate>
+              <form id="contactForm" netlify novalidate>
                 <p class="eyebrow" data-i18n="contacto.form.eyebrow">Solicitud de diagnóstico</p>
                 <h3 data-i18n="contacto.form.title">Cuéntanos su proyecto de entrada</h3>
                 <div class="form-grid">
@@ -1318,9 +1309,6 @@
       <span style="font-family:var(--kp-font-mono);font-size:0.7rem;letter-spacing:0.1em;">Subir</span>
     </button>
 
-    <!-- Footer -->
-    <footer id="footer">
-      <div class="container narrow">
         <div class="footer-grid grid cols-3">
           <!-- Columna 1: Marca y redes sociales -->
           <div class="footer-brand">

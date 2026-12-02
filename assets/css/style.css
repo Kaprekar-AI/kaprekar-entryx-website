@@ -315,22 +315,16 @@ p { margin-bottom: 18px; }
 .clock-time { font-variant-numeric: tabular-nums; color: var(--kp-primary); }
 .clock-state { color: var(--kp-accent); }
 
-/* --- Preloader ---------------------------------------------------------- */
-#preloader { position: fixed; inset: 0; z-index: 9999; background: var(--kp-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.curtain { position: absolute; left: 0; right: 0; height: 50%; background: var(--kp-secondary); z-index: 1; }
-.curtain-top { top: 0; transform: translateY(-100%); transition: transform 0.8s ease; }
-.curtain-bottom { bottom: 0; transform: translateY(100%); transition: transform 0.8s ease; }
-.pre-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #FFFFFF 40%, #F0F0EF 100%); z-index: 0; }
-.pre-frame { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; }
-.pre-svg { width: 90px; height: 112px; display: block; }
+/* --- Preloader (minimalista) ---------------------------------------------------------- */
+#preloader { position: fixed; inset: 0; z-index: 9999; background: var(--kp-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.pre-svg { width: min(200px, 60vw); height: auto; display: block; opacity: 0.85; }
 .pre-k1, .pre-k2, .pre-k3, .pre-node { fill: none; stroke: var(--kp-primary); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .pre-thresh { fill: none; stroke: var(--kp-accent); stroke-width: 1.4; }
 .pre-sub { fill: var(--kp-primary); font-family: var(--kp-font-display); font-size: 10px; letter-spacing: 0.18em; }
-.pre-quote { font-family: var(--kp-font-display); font-size: 1.1rem; font-style: italic; color: var(--kp-text); margin: 22px 0 6px; text-align: center; }
-.pre-meta { font-family: var(--kp-font-mono); font-size: 0.65rem; letter-spacing: 0.2em; color: var(--kp-muted); text-transform: uppercase; text-align: center; }
-.pre-skip { position: absolute; bottom: 28px; font-family: var(--kp-font-body); font-size: 0.75rem; padding: 8px 16px; border: 1px solid var(--kp-accent); color: var(--kp-muted); }
-.pre-skip:hover { border-color: var(--kp-primary); color: var(--kp-primary); }
-.pre-dim { position: absolute; inset: 0; background: rgba(16,16,16,0); z-index: 1; transition: background 0.6s ease; }
+.pre-quote { margin-top: 34px; padding: 0 24px; max-width: 720px; font-family: var(--kp-font-display); font-style: italic; font-weight: 300; font-size: clamp(1.125rem, 2.4vw, 1.625rem); line-height: 1.85; color: var(--kp-text-deep); text-align: center; }
+.pre-meta { margin-top: 16px; font-family: var(--kp-font-mono); font-size: 0.625rem; letter-spacing: 0.3em; color: var(--kp-muted); text-transform: uppercase; text-align: center; }
+.pre-skip { position: absolute; right: 24px; bottom: 20px; z-index: 3; background: none; border: none; pointer-events: auto; color: var(--kp-muted); font-family: var(--kp-font-mono); font-size: 0.625rem; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; padding: 8px 4px; border-bottom: 1px solid var(--kp-line); transition: color 0.3s linear, border-color 0.3s linear; }
+.pre-skip:hover { color: var(--kp-primary); border-color: var(--kp-primary); }
 
 /* --- Progress line ------------------------------------------------------ */
 #progress-line { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 101; transform: scaleX(0); transform-origin: left; transition: transform 0.1s ease; }
@@ -370,7 +364,7 @@ p { margin-bottom: 18px; }
 ::-webkit-scrollbar-thumb:hover { background: #666; border-width: 2px; }
 
 /* Typography refinements */
-h1, h2, h3, h4 { font-weight: 300; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.05; color: var(--kp-text-deep); }
+h1, h2, h3, h4 { font-weight: 300; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.05; color: var(--kp-text-deep); font-variation-settings: 'wght' 300; }
 p { font-weight: 300; }
 .mono { font-family: var(--kp-font-mono); }
 
@@ -581,6 +575,26 @@ section[data-num]::before {
 
 /* --- Data attribute i18n placeholder fallback -------------------------- */
 [data-i18n-placeholder]::placeholder { content: attr(data-i18n-placeholder); }
+
+/* --- Container queries para componentes reutilizables --- */
+.serv-card,
+.mandato-card,
+.intel-card {
+  container-type: inline-size;
+  container-name: card;
+}
+
+@container card (min-width: 400px) {
+  .serv-card { display: flex; gap: var(--kp-space-md); }
+  .mandato-card { display: flex; gap: var(--kp-space-md); }
+  .intel-card { display: flex; gap: var(--kp-space-md); flex-direction: column; }
+}
+
+@container card (min-width: 600px) {
+  .serv-card { padding: var(--kp-space-lg); }
+  .mandato-card { padding: var(--kp-space-lg); }
+  .intel-card { padding: var(--kp-space-lg); }
+}
 
 /* ==========================================================================
    RESPONSIVE & UX & ACCESSIBILITY IMPROVEMENTS

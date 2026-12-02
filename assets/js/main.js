@@ -17,27 +17,21 @@ import { applyLang, getLang, initI18n } from './i18n.js';
   function endPreloader() {
     if (preloadDone) return;
     preloadDone = true;
-    const top = document.querySelector('.curtain-top');
-    const bottom = document.querySelector('.curtain-bottom');
-    const dim = document.getElementById('preDim');
-    if (top) top.style.transform = 'translateY(0)';
-    if (bottom) bottom.style.transform = 'translateY(0)';
-    if (dim) dim.style.background = 'rgba(16,16,16,0.02)';
     if (preloader) {
+      preloader.style.transition = 'opacity 0.6s ease';
+      preloader.style.opacity = '0';
       setTimeout(() => {
         preloader.style.display = 'none';
         if (page) page.style.opacity = '1';
         document.body.classList.add('is-loaded');
         initReveals();
-      }, 900);
+      }, 600);
     }
   }
 
   if (preSkip) preSkip.addEventListener('click', endPreloader);
   if (preloader) {
-    window.addEventListener('load', () => {
-      setTimeout(endPreloader, 1400);
-    });
+    window.addEventListener('load', endPreloader);
   }
 
   /* ---------- Navigation (mobile) ---------- */
@@ -148,7 +142,7 @@ import { applyLang, getLang, initI18n } from './i18n.js';
   }
 
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!validate()) return;
       const loader = submitBtn.querySelector('.btn-loader');
@@ -156,20 +150,37 @@ import { applyLang, getLang, initI18n } from './i18n.js';
       submitBtn.disabled = true;
       if (loader) loader.style.display = 'inline-block';
       if (btnText) btnText.textContent = 'Enviando…';
-      // Simulate submission; replace with real endpoint when available
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        if (loader) loader.style.display = 'none';
-        if (btnText) btnText.textContent = original;
-        form.reset();
+      try {
+        const response = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(form)).toString()
+        });
+        if (response.ok) {
+          form.reset();
+          const toast = document.getElementById('toast');
+          const msg = getLang() === 'es' ? 'Solicitud enviada. Responderemos en 24-48h.' : 'Request sent. We will reply within 24-48h.';
+          if (toast) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4000);
+          }
+        } else {
+          throw new Error('Response not ok');
+        }
+      } catch (err) {
         const toast = document.getElementById('toast');
-        const msg = getLang() === 'es' ? 'Solicitud enviada. Responderemos en 24-48h.' : 'Request sent. We will reply within 24-48h.';
+        const msg = getLang() === 'es' ? 'Error al enviar. Inténtelo de nuevo.' : 'Error sending. Please try again.';
         if (toast) {
           toast.textContent = msg;
           toast.classList.add('show');
           setTimeout(() => toast.classList.remove('show'), 4000);
         }
-      }, 1200);
+      } finally {
+        submitBtn.disabled = false;
+        if (loader) loader.style.display = 'none';
+        if (btnText) btnText.textContent = original;
+      }
     });
   }
 
