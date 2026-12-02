@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Kaprekar EntryX">
+  <rect x="9.5" y="8.5" width="7" height="28" fill="#101010"/>
+  <path d="M26 23.5 L38.5 10.5" stroke="#101010" stroke-width="7" fill="none"/>
+  <path d="M26 23.5 L38.5 36.5" stroke="#101010" stroke-width="7" fill="none"/>
+  <path d="M21 18.5 L26 23.5 L21 28.5 L16 23.5 Z" fill="#101010"/>
+  <rect x="6.5" y="41.5" width="35" height="1.6" fill="#8F8F8F"/>
+</svg>

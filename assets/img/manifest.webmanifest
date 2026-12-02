@@ -1,0 +1,23 @@
+{
+  "name": "Kaprekar EntryX",
+  "short_name": "EntryX",
+  "description": "Global Market Entry × Strategic Intelligence × Institutional Excellence",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F8F7",
+  "theme_color": "#101010",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "assets/img/favicon.svg",
+      "sizes": "48x48",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "assets/img/logo.svg",
+      "sizes": "48x48",
+      "type": "image/svg+xml"
+    }
+  ]
+}

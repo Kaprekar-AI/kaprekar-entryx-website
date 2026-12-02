@@ -1,0 +1,32 @@
+# Sistema de herramientas ZCode (no versionar)
+.mimosa/
+
+# Archivo de referencia original — se conserva como referencia histórica,
+# no forma parte del sitio desplegado. Descomentar si se quiere versionar:
+# Kaprekar Entry Top.html
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor y IDE
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Node / npm
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# Build y despliegue
+dist/
+build/
+_out/
+_site/
+
+# Logs
+*.log
+*.tmp
