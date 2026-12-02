@@ -1,6 +1,7 @@
 /* ==========================================================================
    Kaprekar EntryX — Frontend logic (vanilla JS)
-   Preloader, navigation, reveals, clocks, ticker, contact form, i18n toggle.
+   Preloader, navigation, reveals, clocks, ticker, contact form, i18n toggle,
+   journey wizard, dossier modal, dotnav, nav rail.
    ========================================================================== */
 
 import { applyLang, getLang, initI18n } from './i18n.js';
@@ -11,21 +12,28 @@ import { applyLang, getLang, initI18n } from './i18n.js';
   /* ---------- Preloader ---------- */
   const preloader = document.getElementById('preloader');
   const preSkip = document.getElementById('preSkip');
+  const preBg = document.getElementById('preBg');
+  const preDim = document.getElementById('preDim');
   const page = document.getElementById('page');
   let preloadDone = false;
 
   function endPreloader() {
     if (preloadDone) return;
     preloadDone = true;
+
+    if (preloader) preloader.classList.add('open');
+    if (preBg) preBg.classList.add('out');
+    if (preDim) preDim.classList.add('out');
+    if (page) page.classList.add('no-filter');
+
     if (preloader) {
-      preloader.style.transition = 'opacity 0.6s ease';
-      preloader.style.opacity = '0';
       setTimeout(() => {
         preloader.style.display = 'none';
         if (page) page.style.opacity = '1';
         document.body.classList.add('is-loaded');
+        document.body.classList.remove('is-preloading');
         initReveals();
-      }, 600);
+      }, 850);
     }
   }
 
@@ -35,20 +43,31 @@ import { applyLang, getLang, initI18n } from './i18n.js';
   }
 
   /* ---------- Navigation (mobile) ---------- */
-  const navToggle = document.getElementById('navToggle');
+  const navToggle = document.getElementById('menuToggle');
   const primary = document.querySelector('.primary');
-  if (navToggle && primary) {
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  function closeMobileNav() {
+    if (primary) primary.classList.remove('open');
+    if (mobileMenu) mobileMenu.classList.remove('open');
+    if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('menu-open');
+  }
+
+  if (navToggle && primary && mobileMenu) {
     navToggle.addEventListener('click', () => {
-      const open = primary.classList.toggle('open');
+      const open = !mobileMenu.classList.contains('open');
+      mobileMenu.classList.toggle('open');
+      primary.classList.toggle('open', open);
       navToggle.setAttribute('aria-expanded', open);
+      document.body.classList.toggle('menu-open', open);
     });
+
     // Close mobile nav on link click
-    primary.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', () => {
-        primary.classList.remove('open');
-        navToggle.setAttribute('aria-expanded', 'false');
-      });
+    mobileMenu.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', closeMobileNav);
     });
+
     // Toggle dropdowns on mobile via button
     document.querySelectorAll('.nav-gbtn').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -67,16 +86,30 @@ import { applyLang, getLang, initI18n } from './i18n.js';
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
           entry.target.classList.add('visible');
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }, { threshold: 0.12, rootMargin: '0px 0px -80px 0px' });
+
+    document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+
+    // Frame reveal
+    const frameObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -100px 0px' });
+
+    document.querySelectorAll('.frame[data-frame]').forEach(el => frameObserver.observe(el));
   }
 
   /* ---------- Progress line ---------- */
-  const progressBar = document.getElementById('progress-bar');
+  const progressBar = document.getElementById('progressBar');
   if (progressBar) {
     window.addEventListener('scroll', () => {
       const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
@@ -95,7 +128,6 @@ import { applyLang, getLang, initI18n } from './i18n.js';
         timeZone: tz, hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit'
       });
       el.textContent = timeStr;
-      // State: office hours heuristic for Bilbao only
       const state = el.closest('.clock-unit')?.querySelector('.clock-state');
       if (tz === 'Europe/Madrid' && state) {
         const h = now.getUTCHours() + 1; // rough CET offset
@@ -116,7 +148,7 @@ import { applyLang, getLang, initI18n } from './i18n.js';
   /* ---------- i18n ---------- */
   initI18n();
 
-  /* ---------- Contact form ---------- */
+  /* ---------- Contact form (Netlify Forms) ---------- */
   const form = document.getElementById('contactForm');
   const submitBtn = document.getElementById('submitBtn');
   const btnText = document.getElementById('btnText');
@@ -126,7 +158,7 @@ import { applyLang, getLang, initI18n } from './i18n.js';
     if (el) el.textContent = msg;
   }
   function clearErrors() {
-    document.querySelectorAll('.err').forEach(el => el.textContent = '');
+    document.querySelectorAll('.f-err, .err').forEach(el => el.textContent = '');
   }
 
   function validate() {
@@ -145,11 +177,10 @@ import { applyLang, getLang, initI18n } from './i18n.js';
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!validate()) return;
-      const loader = submitBtn.querySelector('.btn-loader');
-      const original = btnText ? btnText.textContent : '';
+
       submitBtn.disabled = true;
-      if (loader) loader.style.display = 'inline-block';
-      if (btnText) btnText.textContent = 'Enviando…';
+      submitBtn.classList.add('sent');
+
       try {
         const response = await fetch('/', {
           method: 'POST',
@@ -178,8 +209,7 @@ import { applyLang, getLang, initI18n } from './i18n.js';
         }
       } finally {
         submitBtn.disabled = false;
-        if (loader) loader.style.display = 'none';
-        if (btnText) btnText.textContent = original;
+        submitBtn.classList.remove('sent');
       }
     });
   }
@@ -213,11 +243,7 @@ import { applyLang, getLang, initI18n } from './i18n.js';
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setDotActive(target);
-        // Close mobile nav if open
-        const primary = document.querySelector('.primary');
-        if (primary) primary.classList.remove('open');
-        const navToggle = document.getElementById('navToggle');
-        if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+        closeMobileNav();
       }
     });
   });
@@ -237,5 +263,224 @@ import { applyLang, getLang, initI18n } from './i18n.js';
       if (el) observer.observe(el);
     });
   }
+
+  /* ---------- Nav rail ---------- */
+  const railMap = document.getElementById('railMap');
+  const railCmd = document.getElementById('railCmd');
+  const railUp = document.getElementById('railUp');
+  const railDown = document.getElementById('railDown');
+  const sitemap = document.getElementById('sitemap');
+  const smClose = document.getElementById('smClose');
+
+  if (railMap && sitemap) {
+    railMap.addEventListener('click', () => {
+      sitemap.toggleAttribute('hidden');
+      if (!sitemap.hasAttribute('hidden')) {
+        populateSitemap();
+      }
+    });
+  }
+  if (smClose && sitemap) {
+    smClose.addEventListener('click', () => sitemap.setAttribute('hidden', ''));
+  }
+
+  if (railUp) {
+    railUp.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+  if (railDown) {
+    railDown.addEventListener('click', () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }));
+  }
+
+  function populateSitemap() {
+    const smGrid = document.getElementById('smGrid');
+    if (!smGrid) return;
+    smGrid.innerHTML = '';
+    document.querySelectorAll('section[id]').forEach(section => {
+      const cell = document.createElement('div');
+      cell.className = 'sm-cell';
+      const title = section.getAttribute('data-num') ? `${section.getAttribute('data-num')} / ${section.id}` : section.id;
+      cell.innerHTML = `<b>${title}</b><span>Ir a sección</span>`;
+      cell.addEventListener('click', () => {
+        document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' });
+        sitemap.setAttribute('hidden', '');
+      });
+      smGrid.appendChild(cell);
+    });
+  }
+
+  /* ---------- Journey wizard ---------- */
+  const journeyForm = document.getElementById('journeyForm');
+  const jBack = document.getElementById('jBack');
+  const jResult = document.getElementById('jResult');
+  const jProgress = document.getElementById('jProgress');
+  const jSteps = journeyForm ? journeyForm.querySelectorAll('.j-step') : [];
+  let currentStep = 1;
+
+  if (journeyForm) {
+    journeyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(journeyForm);
+      const data = Object.fromEntries(formData.entries());
+
+      journeyForm.style.display = 'none';
+      if (jBack) jBack.style.display = 'none';
+      if (jProgress) jProgress.style.width = '0%';
+      if (jResult) {
+        jResult.hidden = false;
+        const title = document.getElementById('jTitle');
+        const text = document.getElementById('jText');
+        const ref = document.getElementById('jRef');
+
+        if (title) title.textContent = data.intent === 'directa' ? 'Entrada directa recomendada' : data.intent === 'jv' ? 'Joint venture sugerida' : data.intent === 'hub' ? 'Hub europeo desde Bilbao' : 'Adquisición evaluada';
+        if (text) text.textContent = `Basado en tu selección (${data.region}, ${data.sector}, ${data.intent}), preparamos un expediente provisional.`;
+        if (ref) ref.textContent = `REF KEP-${Math.floor(Math.random() * 9000) + 1000} · ${data.region.toUpperCase()}`;
+      }
+    });
+
+    if (jBack) {
+      jBack.addEventListener('click', () => {
+        if (currentStep > 1) {
+          currentStep--;
+          updateJourneyStep();
+        }
+      });
+    }
+
+    journeyForm.querySelectorAll('input[type="radio"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const step = radio.closest('.j-step');
+        const stepNum = parseInt(step.getAttribute('data-step'), 10);
+        if (currentStep < stepNum) {
+          currentStep = stepNum;
+          updateJourneyStep();
+        }
+      });
+    });
+  }
+
+  function updateJourneyStep() {
+    jSteps.forEach(step => {
+      step.classList.toggle('is-active', parseInt(step.getAttribute('data-step'), 10) === currentStep);
+    });
+    if (jBack) jBack.hidden = currentStep <= 1;
+    const total = jSteps.length;
+    if (jProgress) jProgress.style.width = `${(currentStep / total) * 100}%`;
+  }
+
+  const jReset = document.getElementById('jReset');
+  const jCopy = document.getElementById('jCopy');
+  const jContinue = document.getElementById('jContinue');
+
+  if (jReset) {
+    jReset.addEventListener('click', () => {
+      journeyForm.reset();
+      journeyForm.style.display = 'block';
+      if (jBack) jBack.style.display = 'block';
+      if (jResult) jResult.hidden = true;
+      currentStep = 1;
+      updateJourneyStep();
+    });
+  }
+  if (jCopy) {
+    jCopy.addEventListener('click', () => {
+      const text = document.getElementById('jTitle').textContent + ' — ' + document.getElementById('jRef').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        jCopy.textContent = 'Copiado';
+        setTimeout(() => jCopy.textContent = '⧉ Copiar expediente', 1500);
+      });
+    });
+  }
+  if (jContinue) {
+    jContinue.addEventListener('click', () => {
+      document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  /* ---------- Dossier modal ---------- */
+  const dossier = document.getElementById('dossier');
+  const dossierClose = document.getElementById('dossierClose');
+  const dossierBody = document.getElementById('dossierBody');
+  const dossierTitle = document.getElementById('dossierTitle');
+  const dossierMeta = document.getElementById('dossierMeta');
+  const dossierProg = document.getElementById('dossierProg');
+
+  const dossierContent = {
+    metodologia: {
+      title: 'Metodología KEP-INT',
+      meta: 'Edición 26 · Trimestre I · 2026',
+      body: '<h4>Marco analítico</h4><p>Cuatro marcos teóricos aplicados combinados por fase del embudo: Kondratieff (ventana de oportunidad), Minsky (fase de capital), Shiller CAPE (timing de entrada), Pirámide de Exter (jerarquía de liquidez).</p><h4>Fases de ejecución</h4><p>1. Diagnóstico confidencial · 2. Arquitectura de entrada · 3. Establecimiento operativo · 4. Consolidación y escala.</p>',
+    },
+    privacidad: {
+      title: 'Política de Privacidad (RGPD)',
+      meta: 'Última actualización · 2026',
+      body: '<p>Tratamos sus datos de carácter personal únicamente para la gestión del diagnóstico confidencial y, en su caso, el seguimiento del mandato de entrada. No cedemos datos a terceros salvo obligación legal.</p>',
+    },
+    int_contenido: {
+      title: 'Documento KEP-INT-014',
+      meta: 'Referencia KEP-INT-014 · T1 2026 · Público',
+      body: '<p>Radiografía del desplazamiento del capital latinoamericano hacia el tejido industrial vasco: perfil inversor, tickets y calendario.</p>',
+    },
+  };
+
+  document.querySelectorAll('[data-dossier]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-dossier');
+      const content = dossierContent[key] || { title: 'Documento', meta: '', body: '<p>Contenido no disponible.</p>' };
+      if (dossierTitle) dossierTitle.textContent = content.title;
+      if (dossierMeta) dossierMeta.textContent = content.meta;
+      if (dossierBody) dossierBody.innerHTML = content.body;
+      if (dossierProg) dossierProg.style.transform = 'scaleX(0)';
+      if (dossier) dossier.removeAttribute('hidden');
+      if (dossier) setTimeout(() => {
+        dossier.classList.add('open');
+        if (dossierProg) dossierProg.style.transform = 'scaleX(1)';
+      }, 10);
+    });
+  });
+
+  if (dossierClose && dossier) {
+    dossierClose.addEventListener('click', () => {
+      dossier.classList.remove('open');
+      setTimeout(() => dossier.setAttribute('hidden', ''), 400);
+    });
+  }
+  if (dossier) {
+    dossier.querySelector('[data-dossier-close]').addEventListener('click', () => {
+      dossier.classList.remove('open');
+      setTimeout(() => dossier.setAttribute('hidden', ''), 400);
+    });
+  }
+
+  /* ---------- Cursor follow ---------- */
+  const cursorDot = document.querySelector('.cursor-dot');
+  const cursorRing = document.querySelector('.cursor-ring');
+  if (cursorDot && cursorRing && window.matchMedia('(pointer: fine)').matches) {
+    document.body.classList.add('cursor-on');
+    window.addEventListener('mousemove', (e) => {
+      const posX = e.clientX;
+      const posY = e.clientY;
+      cursorDot.style.left = `${posX}px`;
+      cursorDot.style.top = `${posY}px`;
+      cursorRing.animate({
+        left: `${posX}px`,
+        top: `${posY}px`
+      }, { duration: 500, fill: 'forwards' });
+    });
+
+    document.querySelectorAll('a, button, .j-option').forEach(el => {
+      el.addEventListener('mouseenter', () => cursorRing.classList.add('is-hover'));
+      el.addEventListener('mouseleave', () => cursorRing.classList.remove('is-hover'));
+    });
+  }
+
+  /* ---------- Scroll: active dot ---------- */
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    if (scrolled > 100) {
+      document.getElementById('chrome')?.classList.add('scrolled');
+    } else {
+      document.getElementById('chrome')?.classList.remove('scrolled');
+    }
+  });
 
 })();
