@@ -1519,12 +1519,12 @@ body.is-preloading .page {
   font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--kp-muted);
+  color: var(--kp-text-deep);
 }
 
 .credit-content .credit-client {
   font-weight: 600;
-  color: var(--kp-text);
+  color: var(--kp-text-deep);
 }
 
 .credit-content .credit-divider {
@@ -1537,7 +1537,7 @@ body.is-preloading .page {
 }
 
 .credit-content .credit-link {
-  color: var(--kp-muted);
+  color: var(--kp-text-deep);
   text-decoration: none;
   border-bottom: 1px solid var(--kp-accent);
   padding-bottom: 2px;
