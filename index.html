@@ -314,7 +314,7 @@
       <!-- Hero -->
       <section class="hero">
         <div class="frame frame--duotone hero-bg" data-frame data-slot="hero">
-          <img src="https://image.qwenlm.ai/public_source/f6c1645c-a290-4b4e-a3b3-4c7a038fbd08/1b4e2da79-33d6-43f8-8919-bc082736b8df.png" alt="Bilbao, skyline institucional sobre la ría al amanecer en composición monocromática cinematográfica" width="2560" height="1440" data-parallax="0.05" loading="lazy" decoding="async">
+          <div class="hero-bg-placeholder" aria-hidden="true"></div>
           <div class="hero-veil" aria-hidden="true"></div>
           <span class="frame-caption">Bilbao — 43°15′N · Gran Vía 45</span>
         </div>
@@ -994,6 +994,16 @@
 
   <script type="module" src="assets/js/i18n.js"></script>
   <script type="module" src="assets/js/main.js"></script>
-
+  <script>
+    // Fallback: cerrar preloader después de 3s si los módulos fallan
+    setTimeout(function() {
+      var pre = document.getElementById('preloader');
+      var page = document.getElementById('page');
+      if (pre) { pre.style.display = 'none'; }
+      if (page) { page.style.opacity = '1'; page.style.filter = 'none'; page.style.transform = 'none'; }
+      document.body.classList.add('is-loaded');
+      document.body.classList.remove('is-preloading');
+    }, 3000);
+  </script>
 </body>
 </html>

@@ -40,6 +40,8 @@ import { applyLang, getLang, initI18n } from './i18n.js';
   if (preSkip) preSkip.addEventListener('click', endPreloader);
   if (preloader) {
     window.addEventListener('load', endPreloader);
+    // Safety net: end preloader after 5s if load event never fires
+    setTimeout(endPreloader, 5000);
   }
 
   /* ---------- Navigation (mobile) ---------- */
